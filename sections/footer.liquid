@@ -1,0 +1,663 @@
+{{ 'footer.css' | asset_url | stylesheet_tag }}
+
+{% comment %} Section container with color scheme and CSS variables {% endcomment %}
+<div class="footer-main{% if section.settings.footer_layout == 'sticky' %} footer-layout-{{section.settings.footer_layout}}{% endif %}" open-menu-mobile="{{ section.settings.open_menu_mobile }}"
+     style="--color-testimonial-border: {{ section.settings.testimonial_border_color | default: 'rgb(var(--border-color))' }};
+            --footer-divider-color: {{ section.settings.footer_divider_color | default: 'rgba(var(--text-color-rgb), 0.1)' }};">
+  <div class="container">
+    {%- if section.blocks.size > 0 -%}
+      <div class="footer-top">
+        <div class="row">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when 'link_list' -%}
+                {% comment %} --- Added class 'footer-column' for easier targeting --- {% endcomment %}
+                <div class="footer-column {% if section.settings.menu_style == 'stacked' %}col-6 col-sm-6{% else %}col-12 col-sm-12{% endif %} col-md-4 col-lg-2 col-xl-2">
+                  <div class="footer-menu{% if section.settings.menu_style == 'accordion' %} accordian {% if section.settings.open_menu_mobile %} active{% endif %} {% endif %} ">
+                    {%- if block.settings.heading != blank -%}
+                      <h6
+                        class="footer-menu-heading"
+                        {% if section.settings.menu_style == 'accordion' %}
+                          data-menu-accordian-head
+                        {% endif %}
+                      >
+                        {{ block.settings.heading }}
+                        <span class="footer-menu-icon">
+                          <svg width="16" height="15" viewBox="0 0 16 15" fill="none">
+                            <path fill-rule="evenodd" clip-rule="evenodd" d="M7.99219 0L15.0633 7.07107L7.99219 14.1421L6.69011 12.8401L11.5384 7.99173L1.87908 7.9917L1.87907 6.15032L11.5384 6.15035L6.69014 1.30205L7.99219 0Z" fill="currentColor"></path>
+                          </svg>
+                        </span>
+                      </h6>
+                    {%- endif -%}
+                    {%- if block.settings.menu != blank -%}
+                      <ul
+                        class="footer-menu-list"
+                        {% if section.settings.menu_style == 'accordion' %}
+                          data-menu-accordian-body
+                        {% endif %}
+                      >
+                        {%- for link in block.settings.menu.links -%}
+                          <li class="footer-menu-item">
+                            <a class="footer-menu-link body-font text" href="{{ link.url }}">{{ link.title | escape -}}</a>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    {% endif %}
+
+                    {% comment %} Optional extra text {% endcomment %}
+                    {%- if block.settings.show_extra_text and block.settings.extra_text != blank -%}
+                      <div class="footer-menu-extra-text rte"
+                        {% if section.settings.menu_style == 'accordion' %}
+                          data-menu-accordian-body /* Ensure it hides/shows with accordion */
+                        {% endif %} >
+                          {{ block.settings.extra_text }}
+                      </div>
+                    {%- endif -%}
+
+                  </div>
+                </div>
+              {%- when 'text' -%}
+                 {% comment %} --- Added class 'footer-column' for easier targeting --- {% endcomment %}
+                <div class="footer-column col-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+                  <div class="footer-menu text-menu" style="--footer-logo-width: {{ block.settings.logo_width }}%;">
+                    {% if block.settings.image != blank %}
+                      {% if block.settings.image_url != blank %}
+                        <a href="{{ block.settings.image_url }}" aria-label="Image link" class="text-menu-img">
+                      {% else %}
+                        <div class="text-menu-img">
+                      {% endif %}
+                        <img
+                          srcset="{{ block.settings.image | image_url: width: 500 }} 1x, {{ block.settings.image | image_url: width: 1000 }} 2x"
+                          src="{{ block.settings.image | image_url: width: 500 }}"
+                          width="{{ block.settings.image.width }}"
+                          height="{{ block.settings.image.height }}"
+                          style="max-width: var(--footer-logo-width); height: auto;"
+                          loading="lazy"
+                          alt="{{ block.settings.image.alt | default: shop.name | escape }}"
+                        />
+                        {% if block.settings.image_url != blank %}
+                          </a>
+                        {% else %}
+                          </div>
+                        {% endif %}
+                    {% endif %}
+                    {%- if block.settings.heading != blank -%}
+                      <{{ block.settings.seo_heading }} class="footer-menu-heading {{ block.settings.heading_size }}">
+                        {{ block.settings.heading }}
+                      </{{ block.settings.seo_heading }}>
+                    {%- endif -%}
+                    {% if block.settings.description != blank %}
+                      <div class="text-menu-desc rte">
+                        {{ block.settings.description | replace: '<p></p>', '<br>' }}
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+            {%- endcase -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {% endif %}
+    {% if section.settings.image != blank or section.settings.show_newletter_popup %}
+    <div class="footer-content-logo-with-newsletter container content-{{ section.settings.logo_newsletter_alignment }}">
+      {% if section.settings.show_newletter_popup %}
+      <div class="footer-newsletter-wrapper" data-sidedrawer-button data-id="footer-newsletter-popup">
+          <div class="get-in-touch-text">
+            <a href="/" data-newsletter-target aria-label="Open newsletter">
+            <svg viewBox="0 0 240 240">
+              <defs>
+              <path id="CircularPath" d="M0120,40 A80,80 0 1,1 120,200 A80,80 0 1,1 120,40" fill="none" stroke="none"></path>
+              </defs>
+              <text fill="currentColor" font-size="inherit">
+              <textPath href="#CircularPath" startOffset="0%" text-anchor="start">{{ section.settings.newsletter_button_text }}</textPath>
+              </text>
+              </svg>
+            </a>
+          </div>
+          <div class="get-in-touch-btn">
+            <svg width="27" height="24" viewBox="0 0 27 24" fill="none">
+            <path d="M25.4164 4.68954C26.3512 4.94702 26.9108 5.91637 26.6664 6.85469L22.6824 22.1457C22.438 23.084 21.4821 23.6359 20.5471 23.3786C19.6122 23.121 19.0526 22.1517 19.2971 21.2134L22.8384 7.62137L9.2967 3.89227C8.36188 3.63479 7.80222 2.66544 8.04665 1.72712C8.29124 0.78873 9.24717 0.236821 10.182 0.494286L25.4164 4.68954ZM3.55485 20.5503C2.72094 21.0318 1.64918 20.7366 1.16101 19.8911C0.67284 19.0456 0.953111 17.9698 1.78702 17.4883L3.55485 20.5503ZM25.8576 7.91952L3.55485 20.5503L1.78702 17.4883L24.0898 4.85755L25.8576 7.91952Z" fill="currentColor"/>
+            </svg>
+          </div>
+      </div>
+      {% endif %}
+
+      {%- if section.settings.image != blank -%}
+      <div class="footer-logo-wrapper">
+          <a href="{{ routes.root_url }}" class="footer-logo" aria-label="Footer logo">
+            {% liquid
+                assign height = section.settings.image.width | divided_by: section.settings.image.aspect_ratio | round
+                assign sizes = '100vw'
+                assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
+                echo section.settings.image | image_url: width: 3840 | image_tag: height: height, sizes: sizes, widths: widths
+              %}
+          </a>
+      </div>
+    {% endif %}
+    </div>
+    {% endif %}
+    {%- if section.settings.enable_language_selector
+      or section.settings.enable_currency_selector
+      or section.settings.show_social
+      or section.settings.hide_copyright_content == false
+      or section.settings.payment_enable
+      or shop.features.follow_on_shop?
+      and section.settings.enable_follow_on_shop
+    -%}
+      <div class="footer-bottom">
+        <div class="footer-bottom-content">
+          {% if section.settings.show_social %}
+            <div class="footer-social-media">
+            {% render 'social-media' %}
+            </div>
+          {% endif %}
+          {% if section.settings.hide_copyright_content == false %}
+            <div class="footer-info-block social-box">
+              {% unless section.settings.hide_copyright_content %}
+                <p class="copyright-content text-small">
+                  {% if section.settings.custom_copyright_content != blank %}
+                    {{ section.settings.custom_copyright_content }}
+                  {% else %}
+                    Copyright&copy; {{ 'now' | date: '%Y' }}
+                    {{ shop.name | link_to: routes.root_url }}
+                    {{ powered_by_link -}}
+                  {% endif %}
+                </p>
+              {% endunless %}
+            </div>
+           
+          {% endif %}
+
+         <div class="footer-payment-localization-form">
+            {%- if section.settings.enable_language_selector
+              or section.settings.enable_currency_selector
+            -%}
+              <div class="footer-localization">
+                {% render 'localization-form', section: section, class: 'top-position' %}
+              </div>
+            {% endif %}
+            {%- if section.settings.payment_enable and shop.enabled_payment_types.size > 0 or shop.features.follow_on_shop? and section.settings.enable_follow_on_shop -%}
+            <div class="footer-payment">
+                  {%- if section.settings.payment_enable -%}
+                      <ul class="list-inline payment-icons-list">
+                        {%- for type in shop.enabled_payment_types -%}
+                          <li class="payment-icons-item">
+                            {{ type | payment_type_svg_tag: class: 'icon' }}
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                  {%- endif -%}
+                  {%- if shop.features.follow_on_shop? and section.settings.enable_follow_on_shop -%}
+                    <div class="footer-follow-on-shop">
+                      {{ shop | login_button: action: 'follow' }}
+                    </div>
+                  {%- endif -%}
+            </div>
+            {%- endif -%}
+          </div>
+        </div>
+        {% comment %} Início: Código da nova logo no rodapé {% endcomment %}
+      <div class="footer-custom-logo-wrapper">
+        <a href="https://agenciareally.com.br/" target="_blank" rel="noopener noreferrer">
+          <img src="https://cdn.shopify.com/s/files/1/0704/4038/6756/files/Logo-Really-Rodape-3.png" 
+               alt="Agência Really - Marketing Digital" 
+               class="footer-custom-logo-image" style="max-width: 80px; height: auto;>
+        </a>
+      </div>
+      {% comment %} Fim: Código da nova logo no rodapé {% endcomment %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% if section.settings.show_newletter_popup %}
+  {% render 'footer-newsletter-popup',section: section %}
+{% endif %}
+
+<style>
+  #shopify-section-{{ section.id}}{
+   --logo-width: {{ section.settings.image_width }}%;
+   --newsletter-logo-width: {{ section.settings.newsletter_width }}px;
+    /* --footer-divider-color defined in main div style attribute */
+  }
+  #shopify-section-{{ section.id}} [open-menu-mobile="true"] .footer-menu-list,
+  #shopify-section-{{ section.id}} [open-menu-mobile="true"] .footer-menu-extra-text { /* Apply to extra text too */
+    display:block;
+  }
+  /* Basic styling for extra text - adjust as needed */
+  .footer-menu-extra-text {
+    margin-top: 10px;
+    font-size: var(--font-size-small);
+    line-height: var(--font-body-line-height);
+    color: inherit;
+    opacity: 0.8;
+  }
+  /* Ensure logo respects the width setting */
+  .text-menu-img img {
+     max-width: 100%;
+  }
+
+  /* Style Footer Dividers */
+  .footer-bottom {
+    border-top: 1px solid var(--footer-divider-color);
+    padding-top: 20px;
+    margin-top: 20px;
+  }
+  .footer-content-logo-with-newsletter {
+     border-top: 1px solid var(--footer-divider-color);
+     padding-top: 20px;
+     margin-top: 20px;
+  }
+
+  /* --- MODIFICATION: Style Column Dividers --- */
+  /* Apply border to the right of columns, except the last one */
+  @media (min-width: 768px) { /* Apply only on medium screens and up */
+    .footer-top .row .footer-column:not(:last-child) {
+       border-right: 1px solid var(--footer-divider-color);
+       padding-right: 15px; /* Optional: Add padding for spacing */
+    }
+     .footer-top .row .footer-column {
+         padding-left: 15px; /* Optional: Add padding for spacing */
+     }
+  }
+  /* --- END MODIFICATION --- */
+
+</style>
+<script>
+
+  function checkFooterVisibility() {
+    const footerSection = document.querySelector('#shopify-section-{{- section.id -}}');
+    const mainContentElement = document.querySelector('.main-content');
+
+    if (mainContentElement) {
+      const mainContentRect = mainContentElement.getBoundingClientRect();
+      const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+      if (mainContentRect.bottom <= viewportHeight) {
+        footerSection.classList.add('enable-fixed');
+      } else {
+        footerSection.classList.remove('enable-fixed');
+      }
+    }
+
+    document.addEventListener('scroll', function() {
+      if (mainContentElement) {
+        const mainContentRect = mainContentElement.getBoundingClientRect();
+        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+
+        if (mainContentRect.bottom <= viewportHeight) {
+          footerSection.classList.add('enable-fixed');
+        } else {
+          footerSection.classList.remove('enable-fixed');
+        }
+      }
+    });
+  }
+
+  /* Footer Menu Accordian start */
+
+  function hideallMenus(menus, current) {
+    Array.from(menus).forEach(function (menu) {
+      var menuList = menu.nextElementSibling; // This should be the UL
+      var extraTextDiv = menuList ? menuList.nextElementSibling : null; // Get the div after UL
+      var menuParent = menu.parentNode;
+      if (menu == current) {
+        return;
+      } else {
+        menuParent.classList.remove('active');
+        if(menuList && menuList.classList.contains('footer-menu-list')) {
+            DOMAnimations.slideUp(menuList);
+        }
+         // Also hide the extra text if it exists and is the next sibling
+        if (extraTextDiv && extraTextDiv.classList.contains('footer-menu-extra-text')) {
+             DOMAnimations.slideUp(extraTextDiv);
+        }
+      }
+    });
+  }
+  function footerMenu() {
+
+    var footerElement = document.querySelector('#shopify-section-{{- section.id -}}');
+    if(footerElement.querySelector('.footer-layout-sticky')){
+      var get_footer_height = footerElement.querySelector('.footer-layout-sticky').getBoundingClientRect().height.toFixed(2);
+      document.querySelector('body').style.setProperty('--footer-height', `${get_footer_height}px`);
+
+      window.addEventListener('resize', function () {
+        var get_footer_height = footerElement.querySelector('.footer-main').getBoundingClientRect().height.toFixed(2);
+        document.querySelector('body').style.setProperty('--footer-height', `${get_footer_height}px`);
+      });
+    }else{
+      document.querySelector('body').style.removeProperty('--footer-height');
+    }
+
+    var footerMenus = document.querySelectorAll('[data-menu-accordian-head]');
+    Array.from(footerMenus).forEach(function (menu) {
+      menu.addEventListener('click', function (event) {
+        event.preventDefault();
+        if (window.innerWidth < 768) {
+          var menuList = menu.nextElementSibling; // UL
+          var extraTextDiv = menuList ? menuList.nextElementSibling : null; // Div after UL
+          var menuParent = menu.parentNode;
+          if (!menuParent.classList.contains('active')) {
+            hideallMenus(footerMenus, menu);
+            DOMAnimations.classToggle(menuParent, 'active');
+            if(menuList && menuList.classList.contains('footer-menu-list')) {
+                DOMAnimations.slideToggle(menuList);
+            }
+             if (extraTextDiv && extraTextDiv.classList.contains('footer-menu-extra-text')) {
+                DOMAnimations.slideToggle(extraTextDiv); // Toggle extra text too
+             }
+          } else {
+            DOMAnimations.classToggle(menuParent, 'active');
+             if(menuList && menuList.classList.contains('footer-menu-list')) {
+                DOMAnimations.slideToggle(menuList);
+             }
+             if (extraTextDiv && extraTextDiv.classList.contains('footer-menu-extra-text')) {
+                DOMAnimations.slideToggle(extraTextDiv); // Toggle extra text too
+             }
+          }
+          if(footerElement.querySelector('.footer-layout-sticky')){
+            setTimeout(function(){
+              var get_footer_height = footerElement.querySelector('.footer-main').getBoundingClientRect().height.toFixed(2);
+              document.querySelector('body').style.setProperty('--footer-height', `${get_footer_height}px`);
+            }, 1000);
+          }else{
+            document.querySelector('body').style.removeProperty('--footer-height');
+          }
+        }
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    footerMenu();
+    checkFooterVisibility();
+  }, false);
+  if(Shopify.designMode){
+    document.addEventListener('shopify:section:load', function() {
+      footerMenu();
+      checkFooterVisibility();
+    }, false);
+  }
+  /* Footer Menu Accordian end */
+</script>
+{% schema %}
+{
+  "name": "Rodapé",
+  "tag": "footer",
+  "class": "footer",
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Imagem do rodapé (Opcional)"
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "min": 25,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Largura da imagem do rodapé",
+      "default": 100
+    },
+    {
+      "type": "select",
+      "id": "footer_layout",
+      "default": "sticky",
+      "label": "Layout do rodapé",
+      "options": [
+        { "value": "sticky", "label": "Fixo (Sticky)" },
+        { "value": "non_sticky", "label": "Normal (Não fixo)" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "default": false,
+      "label": "Mostrar ícones de redes sociais"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_follow_on_shop",
+      "label": "Mostrar botão Seguir na Shop",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "range",
+      "id": "newsletter_width",
+      "min": 80,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "label": "Largura do ícone/botão da newsletter",
+      "default": 100
+    },
+    {
+      "type": "select",
+      "id": "logo_newsletter_alignment",
+      "default": "left",
+      "label": "Alinhamento Logo/Newsletter",
+      "options": [
+        { "value": "left", "label": "Esquerda" },
+        { "value": "center", "label": "Centro" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newletter_popup",
+      "default": true,
+      "label": "Mostrar botão/popup da newsletter"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button_text",
+      "label": "Texto circular do botão da newsletter",
+      "default":"Entre em contato -"
+    },
+    {
+      "type": "paragraph",
+      "content": "Conteúdo do Popup da Newsletter"
+    },
+    {
+      "type": "image_picker",
+      "id": "popup_image",
+      "label": "Imagem do popup"
+    },
+    {
+      "type": "text",
+      "id": "popup_heading",
+      "label": "Título do popup",
+      "default": "Título"
+    },
+    {
+      "type": "richtext",
+      "id": "popup_description",
+      "label": "Descrição do popup",
+      "default": "<p>Adicione a descrição aqui</p>"
+    },
+    {
+      "type": "header",
+      "content": "Menus do Rodapé"
+    },
+    {
+      "type": "select",
+      "id": "menu_style",
+      "default": "accordion",
+      "label": "Estilo do menu (Mobile)",
+      "options": [
+        { "value": "stacked", "label": "Empilhado" },
+        { "value": "accordion", "label": "Acordeão (Sanfona)" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "open_menu_mobile",
+      "default": false,
+      "label": "Manter menus abertos por padrão (Mobile - Estilo Acordeão)"
+    },
+    {
+      "type": "header",
+      "content": "Seletores de Idioma e Moeda"
+    },
+    {
+      "type": "paragraph",
+      "content": "Para mostrar seletores, adicione idiomas/moedas nas configurações da sua loja."
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_language_selector",
+      "default": true,
+      "label": "Mostrar seletor de idioma"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_currency_selector",
+      "default": true,
+      "label": "Mostrar seletor de moeda"
+    },
+    {
+      "type": "header",
+      "content": "Ícones de Pagamento"
+    },
+    {
+      "type": "checkbox",
+      "id": "payment_enable",
+      "default": true,
+      "label": "Mostrar ícones de pagamento"
+    },
+    {
+      "type": "header",
+      "content": "Conteúdo de Copyright"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_copyright_content",
+      "default": false,
+      "label": "Ocultar conteúdo de copyright"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "custom_copyright_content",
+      "label": "Texto de copyright personalizado (substitui o padrão)"
+    },
+    {
+      "type": "header",
+      "content": "Estilo dos Divisores"
+    },
+    {
+      "type": "color",
+      "id": "footer_divider_color",
+      "label": "Cor das linhas divisórias",
+      "info": "Cor das linhas que separam as seções e colunas do rodapé.", /* Updated info */
+      "default": "#CCCCCC"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link_list",
+      "name": "Lista de Links",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "Links Rápidos",
+          "label": "Título"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "default": "footer",
+          "label": "Menu",
+          "info": "Selecione o menu a ser exibido."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_extra_text",
+          "label": "Mostrar texto extra abaixo dos links?",
+          "default": false
+        },
+        {
+          "type": "richtext",
+          "id": "extra_text",
+          "label": "Texto extra",
+          "info": "Será exibido abaixo da lista de links se a opção acima estiver marcada."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Texto/Logo",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Imagem/Logo"
+        },
+        {
+          "type": "url",
+          "id": "image_url",
+          "label": "Link da imagem (Opcional)"
+        },
+        {
+          "type": "range",
+          "id":"logo_width",
+          "label": "Largura da imagem (%)",
+          "default": 50,
+          "max": 100,
+          "min": 10,
+          "unit": "%",
+          "step": 5
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Título",
+          "default":"Título aqui"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Tamanho do título",
+          "default": "h2",
+          "options": [
+            { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" },
+            { "value": "h4", "label": "H4" }, { "value": "h5", "label": "H5" }, { "value": "h6", "label": "H6" }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "seo_heading",
+          "label": "Tag HTML do título (SEO)",
+          "default": "h2",
+          "info":"Define a tag HTML para o título por motivos de SEO.",
+          "options": [
+            { "value": "h1", "label": "H1" }, { "value": "h2", "label": "H2" }, { "value": "h3", "label": "H3" },
+            { "value": "h4", "label": "H4" }, { "value": "h5", "label": "H5" }, { "value": "h6", "label": "H6" }
+          ]
+        },
+        {
+          "type": "richtext",
+          "id": "description",
+          "default": "<p>Compartilhe a descrição específica da sua loja aqui.</p>",
+          "label": "Descrição"
+        }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "link_list" },
+      { "type": "link_list" },
+      { "type": "link_list" },
+      { "type": "link_list" }
+    ]
+  }
+}
+{% endschema %}
+

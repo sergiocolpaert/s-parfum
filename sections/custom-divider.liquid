@@ -1,0 +1,196 @@
+{% liquid
+  assign bg_type = section.settings.background_type
+  assign solid_color = section.settings.solid_color
+  assign gradient_color_1 = section.settings.gradient_color_1
+  assign gradient_color_2 = section.settings.gradient_color_2
+  assign gradient_angle = section.settings.gradient_angle
+
+  assign divider_background = solid_color | default: '#CCCCCC'
+  assign fallback_bg = solid_color | default: '#CCCCCC'
+
+  if bg_type == 'gradient' and gradient_color_1 != blank and gradient_color_2 != blank
+    assign divider_background = 'linear-gradient(' | append: gradient_angle | append: 'deg, ' | append: gradient_color_1 | append: ', ' | append: gradient_color_2 | append: ')'
+    assign fallback_bg = gradient_color_1
+  endif
+%}
+
+<div
+  id="shopify-section-{{ section.id }}"
+  class="custom-divider-section"
+  style="
+    --divider-height: {{ section.settings.height }}px;
+    --divider-background-css: {{ divider_background }};
+    --divider-fallback-bg-css: {{ fallback_bg }};
+    padding-top: {{ section.settings.top_space_desktop }}px;
+    padding-bottom: {{ section.settings.bottom_space_desktop }}px;
+  "
+>
+  <div class="custom-divider-bar"></div>
+</div>
+
+<style>
+  #shopify-section-{{ section.id }} {
+    /* Section spacing is controlled by inline styles */
+  }
+
+  .custom-divider-bar {
+    height: var(--divider-height);
+    width: 100%;
+    background: var(--divider-fallback-bg-css); /* Fallback color */
+    background: var(--divider-background-css); /* Gradient or solid color */
+  }
+
+  /* Mobile spacing adjustments */
+  @media screen and (max-width: 767px) {
+    #shopify-section-{{ section.id }} {
+      padding-top: {{ section.settings.top_space_mobile }}px;
+      padding-bottom: {{ section.settings.bottom_space_mobile }}px;
+    }
+  }
+
+  /* Visibility rules */
+  {% if section.settings.section_visibility == 'large' %}
+    @media (max-width: 767px) {
+      #shopify-section-{{ section.id }} {
+        display: none !important;
+      }
+    }
+  {% elsif section.settings.section_visibility == 'small' %}
+    @media (min-width: 768px) {
+      #shopify-section-{{ section.id }} {
+        display: none !important;
+      }
+    }
+  {% endif %}
+</style>
+
+{% schema %}
+{
+  "name": "Linha Divisora Colorida",
+  "tag": "section",
+  "class": "custom-divider-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Configurações da Faixa"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Altura da Faixa",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 5
+    },
+    {
+      "type": "select",
+      "id": "background_type",
+      "label": "Tipo de Fundo",
+      "options": [
+        { "value": "solid", "label": "Cor Sólida" },
+        { "value": "gradient", "label": "Gradiente" }
+      ],
+      "default": "gradient"
+    },
+    {
+      "type": "color",
+      "id": "solid_color",
+      "label": "Cor Sólida",
+      "default": "#E0E0E0"
+    },
+    {
+      "type": "color",
+      "id": "gradient_color_1",
+      "label": "Cor 1 do Gradiente",
+      "default": "#CCA151"
+    },
+    {
+      "type": "color",
+      "id": "gradient_color_2",
+      "label": "Cor 2 do Gradiente",
+      "default": "#F4E683"
+    },
+    {
+      "type": "range",
+      "id": "gradient_angle",
+      "label": "Ângulo do Gradiente",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "unit": "deg",
+      "default": 80 /* <<< CORRIGIDO de 82 para 80 */
+    },
+    {
+      "type": "header",
+      "content": "t:global.header.space_section.label"
+    },
+    {
+      "type": "range",
+      "id": "top_space_desktop",
+      "label": "t:global.top_space_desktop.label",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "bottom_space_desktop",
+      "label": "t:global.bottom_space_desktop.label",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "top_space_mobile",
+      "label": "t:global.top_space_mobile.label",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "bottom_space_mobile",
+      "label": "t:global.bottom_space_mobile.label",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "section_visibility",
+      "label": "t:global.common.section_visibility.label",
+      "default": "always",
+      "options": [
+        {
+          "label": "t:global.common.section_visibility.options.always",
+          "value": "always"
+        },
+        {
+          "label": "t:global.common.section_visibility.options.small",
+          "value": "small"
+        },
+        {
+          "label": "t:global.common.section_visibility.options.large",
+          "value": "large"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Linha Divisora Colorida"
+    }
+  ]
+}
+{% endschema %}

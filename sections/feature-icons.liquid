@@ -1,0 +1,488 @@
+{%- liquid
+  assign mobile_layout = section.settings.mobile_layout
+  assign current_gap = '20px'
+  if section.settings.items_spacing == 'tight'
+    assign current_gap = '10px'
+  elsif section.settings.items_spacing == 'wide'
+    assign current_gap = '30px'
+  endif
+-%}
+
+{% comment %} Flickity CSS link removed - not needed for mobile stacked layout {% endcomment %}
+
+<div id="shopify-section-{{ section.id }}" class="feature-icons-wrapper section-container scheme-{{ section.settings.color_scheme }}" style="padding: {{ section.settings.top_space_desktop }}px 0 {{ section.settings.bottom_space_desktop }}px 0;">
+  <div class="container">
+    {% if section.settings.heading != blank %}
+      <div class="section-heading-box {{ section.settings.heading_alignment }}">
+        <{{ section.settings.heading_tag }} class="section-heading {{ section.settings.heading_size }}">
+          {{ section.settings.heading }}
+        </{{ section.settings.heading_tag }}>
+      </div>
+    {% endif %}
+
+    {% comment %} Adicionado 'overflow: hidden;' ao container principal para evitar qualquer barra de rolagem horizontal residual ANTES do JS carregar {% endcomment %}
+    <div class="feature-icons-outer-container">
+      <div class="feature-icons-inner cols-{{ section.settings.column_count }} spacing-{{ section.settings.items_spacing }} mobile-layout--{{ mobile_layout }}" style="--gap: {{ current_gap }};" data-mobile-layout="{{ mobile_layout }}">
+        {% for block in section.blocks %}
+          {% assign icon_size_px = '48px' %}
+          {% if block.settings.icon_size == 'small' %}
+            {% assign icon_size_px = '32px' %}
+          {% elsif block.settings.icon_size == 'large' %}
+            {% assign icon_size_px = '64px' %}
+          {% endif %}
+
+          <div id="block-{{ block.id }}" class="feature-icon-item" {{ block.shopify_attributes }} style="--icon-size: {{ icon_size_px }};">
+            <div class="feature-icon-inner icon-position-{{ section.settings.icon_position }}">
+              {% if block.settings.custom_icon != blank %}
+                <img
+                  src="{{ block.settings.custom_icon | image_url: width: 128 }}"
+                  alt="{{ block.settings.heading | escape }}"
+                  loading="lazy"
+                  width="{{ icon_size_px | remove: 'px' }}"
+                  height="{{ icon_size_px | remove: 'px' }}"
+                  style="width: var(--icon-size); height: var(--icon-size);"
+                >
+              {% else %}
+                <div class="feature-icon-svg" style="width: var(--icon-size); height: var(--icon-size);">
+                  {% render 'icons', icon: block.settings.icon_list %}
+                </div>
+              {% endif %}
+
+              <div class="feature-text-container">
+                {% if block.settings.heading != blank %}
+                  <h4 class="feature-icon-title">{{ block.settings.heading | escape }}</h4>
+                {% endif %}
+                {% if block.settings.text != blank %}
+                  <p class="feature-icon-subtitle">{{ block.settings.text | escape }}</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* General Styles */
+  #shopify-section-{{ section.id }} .feature-icons-wrapper { }
+  #shopify-section-{{ section.id }} .container {
+    max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 15px; padding-right: 15px;
+  }
+  #shopify-section-{{ section.id }} .section-heading-box { margin-bottom: 30px; }
+  #shopify-section-{{ section.id }} .section-heading-box.text-left { text-align: left; }
+  #shopify-section-{{ section.id }} .section-heading-box.text-center { text-align: center; }
+  #shopify-section-{{ section.id }} .section-heading.small { font-size: 1.2em; }
+  #shopify-section-{{ section.id }} .section-heading.medium { font-size: 1.5em; }
+  #shopify-section-{{ section.id }} .section-heading.large { font-size: 1.8em; }
+  #shopify-section-{{ section.id }} .feature-icons-outer-container { }
+
+  /* Desktop Styles */
+  #shopify-section-{{ section.id }} .feature-icons-inner {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); margin-left: auto; margin-right: auto;
+  }
+  #shopify-section-{{ section.id }} .feature-icons-inner.spacing-tight { max-width: 900px; }
+  #shopify-section-{{ section.id }} .feature-icons-inner.spacing-normal { max-width: 1000px; }
+  #shopify-section-{{ section.id }} .feature-icons-inner.spacing-wide { max-width: 1200px; }
+
+  #shopify-section-{{ section.id }} .feature-icon-item {
+    flex-grow: 1; flex-shrink: 1; min-width: 150px; text-align: center; display: flex; flex-direction: column;
+  }
+
+  /* Desktop Columns */
+  #shopify-section-{{ section.id }} .feature-icons-inner.cols-2 .feature-icon-item { flex-basis: calc(50% - (var(--gap) / 2)); }
+  #shopify-section-{{ section.id }} .feature-icons-inner.cols-3 .feature-icon-item { flex-basis: calc(33.333% - (var(--gap) * 2 / 3)); }
+  #shopify-section-{{ section.id }} .feature-icons-inner.cols-4 .feature-icon-item { flex-basis: calc(25% - (var(--gap) * 3 / 4)); }
+  #shopify-section-{{ section.id }} .feature-icons-inner.cols-5 .feature-icon-item { flex-basis: calc(20% - (var(--gap) * 4 / 5)); }
+  #shopify-section-{{ section.id }} .feature-icons-inner.cols-6 .feature-icon-item { flex-basis: calc(16.666% - (var(--gap) * 5 / 6)); }
+
+  /* Inner container within item (Desktop) */
+  #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-inner { /* Changed selector */
+    display: flex; align-items: flex-start; gap: 15px; width: 100%; flex-grow: 1;
+  }
+  #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-inner.icon-position-top {
+    flex-direction: column; align-items: center; text-align: center;
+  }
+  #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-inner.icon-position-left {
+    flex-direction: row; align-items: center; text-align: left;
+  }
+
+  #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-inner img,
+  #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-inner .feature-icon-svg {
+    width: var(--icon-size); height: var(--icon-size); flex-shrink: 0;
+  }
+   #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-inner .feature-icon-svg svg {
+     display: block; width: 100%; height: 100%;
+   }
+
+  #shopify-section-{{ section.id }} .feature-icon-item .feature-text-container {
+    display: flex; flex-direction: column; flex-grow: 1;
+  }
+  #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-title {
+    margin: 0 0 5px 0; font-size: 1em; font-weight: 600; line-height: 1.3; color: inherit;
+  }
+  #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-subtitle {
+    margin: 0; font-size: 0.9em; color: inherit; opacity: 0.75; line-height: 1.4;
+  }
+
+  /* --- Mobile Layout --- */
+  @media (max-width: 768px) {
+    #shopify-section-{{ section.id }} .feature-icons-outer-container {
+      width: 100% !important;
+      margin-left: 0 !important;
+      {% if mobile_layout == 'slider' or mobile_layout == 'ticker' %}
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      {% endif %}
+    }
+
+    /* Layout específico para slider */
+    {% if mobile_layout == 'slider' or mobile_layout == 'ticker' %}
+      #shopify-section-{{ section.id }} .feature-icons-outer-container {
+        padding-left: 20px !important;
+        scroll-padding-left: 20px !important;
+        scroll-snap-type: x mandatory !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icons-inner {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: var(--gap) !important;
+        padding: 15px 20px 15px 0 !important;
+        scroll-padding-left: 20px !important;
+        width: max-content !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icon-item {
+        width: auto !important;
+        min-width: min-content !important;
+        padding: 0 !important;
+        margin-right: var(--gap) !important;
+        border: none !important;
+        scroll-snap-align: start !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icon-item:first-child {
+        margin-left: 20px !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icons-inner {
+        padding: 15px 0 !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-inner {
+        width: max-content !important;
+        min-width: 100% !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icon-item .feature-text-container {
+        white-space: nowrap !important;
+        width: max-content !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-title {
+        font-size: 1em !important;
+        line-height: 1.2 !important;
+        margin: 0 0 4px 0 !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-subtitle {
+        font-size: 0.9em !important;
+        line-height: 1.2 !important;
+        margin: 0 !important;
+      }
+    {% else %}
+      /* Layout empilhado para outras opções */
+      #shopify-section-{{ section.id }} .feature-icons-inner .feature-icon-item {
+        flex-basis: auto !important;
+        flex-grow: 0 !important;
+        min-width: 0 !important;
+        margin-right: 0 !important;
+        max-width: 100% !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icons-inner {
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        gap: 0 !important;
+        padding-bottom: 0 !important;
+        width: 100% !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icon-item {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 25px 20px !important;
+        border: none !important;
+        border-bottom: 1px solid rgba(var(--color-foreground), 0.2) !important;
+        text-align: center !important;
+      }
+
+      #shopify-section-{{ section.id }} .feature-icon-item:last-child {
+        border-bottom: none !important;
+        padding-bottom: 0 !important;
+      }
+    {% endif %}
+
+    /* Estilos comuns para todos os layouts mobile */
+    #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-inner {
+      display: flex !important;
+      width: auto !important;
+      max-width: 100% !important;
+      gap: 15px !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      text-align: center !important;
+    }
+
+    #shopify-section-{{ section.id }} .feature-icon-item .feature-icon-inner.icon-position-left {
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: left !important;
+    }
+  }
+</style>
+
+{% comment %} Flickity JS removed - not needed for mobile stacked layout {% endcomment %}
+
+
+{% schema %}
+{
+  "name": "Feature Icons",
+  "tag": "section",
+  "class": "feature-icons-section",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "Formas de Pagamento"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading Tag",
+      "default": "h2",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading Size",
+      "default": "medium",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading Alignment",
+      "default": "text-center",
+      "options": [
+        { "value": "text-left", "label": "Left" },
+        { "value": "text-center", "label": "Center" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "column_count",
+      "label": "Columns (Desktop)",
+      "default": 3,
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "info": "Number of columns on desktop."
+    },
+    {
+      "type": "select",
+      "id": "icon_position",
+      "label": "Icon Position",
+      "default": "top",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "left", "label": "Left" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "items_spacing",
+      "label": "Items Spacing",
+      "default": "normal",
+      "options": [
+        { "value": "tight", "label": "Tight" },
+        { "value": "normal", "label": "Normal" },
+        { "value": "wide", "label": "Wide" }
+      ]
+    },
+     {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Layout em Dispositivos Móveis",
+      "options": [
+        {
+          "value": "slider",
+          "label": "Slider (Carrossel)"
+        },
+        {
+          "value": "ticker",
+          "label": "Ticker (Infinito)"
+        },
+        {
+          "value": "stacked_1_col",
+          "label": "Empilhado (1 coluna)"
+        },
+        {
+          "value": "stacked_2_col",
+          "label": "Empilhado (2 colunas)"
+        }
+      ],
+      "default": "slider",
+      "info": "Como os ícones devem aparecer em telas menores (abaixo de 769px)."
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "default": "background-1"
+    },
+    {
+      "type": "header",
+      "content": "Section Padding (Desktop)"
+    },
+    {
+      "type": "range",
+      "id": "top_space_desktop",
+      "label": "Top Space",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "bottom_space_desktop",
+      "label": "Bottom Space",
+      "default": 30,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature Icon",
+      "limit": 8,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon_list",
+          "label": "Select Icon",
+          "default": "credit_card",
+          "options": [
+            { "value": "credit_card", "label": "Credit Card" },
+            { "value": "shipping", "label": "Shipping" },
+            { "value": "discount", "label": "Discount" },
+            { "value": "support", "label": "Support" },
+            { "value": "secure", "label": "Secure" },
+            { "value": "refund", "label": "Refund" },
+            { "value": "pix", "label": "Pix" }
+          ],
+          "info": "Requires an 'icons.liquid' snippet in your theme. Ensure the 'value' matches the 'when' case in the snippet."
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_icon",
+          "label": "Custom Icon (optional)",
+          "info": "Overrides the selected icon if chosen."
+        },
+        {
+          "type": "select",
+          "id": "icon_size",
+          "label": "Icon Size",
+          "default": "medium",
+          "options": [
+            { "value": "small", "label": "Small (32px)" },
+            { "value": "medium", "label": "Medium (48px)" },
+            { "value": "large", "label": "Large (64px)" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Title",
+          "default": "Feature Title"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Subtitle",
+          "default": "Feature subtitle text."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Feature Icons",
+      "category": "Custom",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "icon_list": "credit_card",
+            "icon_size": "medium",
+            "heading": "3X SEM JUROS",
+            "text": "no cartão de crédito"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_list": "shipping",
+            "icon_size": "medium",
+            "heading": "FRETE GRÁTIS",
+            "text": "acima de R$ 150,00"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_list": "pix",
+            "icon_size": "medium",
+            "heading": "5% DE DESCONTO",
+            "text": "no PIX"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon_list": "secure",
+            "icon_size": "medium",
+            "heading": "COMPRA SEGURA",
+            "text": "ambiente protegido"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

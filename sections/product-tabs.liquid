@@ -1,0 +1,642 @@
+{%- liquid
+  assign section_id = 'product-tabs-' | append: section.id
+  assign product_description = product.description
+  assign default_review_snippet = '<div id="shopify-product-reviews" data-id="{{product.id}}">{{ product.metafields.spr.reviews }}</div>'
+
+  assign tab_title_class = ''
+  case section.settings.tab_title_style
+    when 'h4'
+      assign tab_title_class = 'h4'
+    when 'h5'
+      assign tab_title_class = 'h5'
+    when 'h6'
+      assign tab_title_class = 'h6'
+  endcase
+-%}
+
+{{ 'product-tabs.css' | asset_url | stylesheet_tag }}
+
+<div
+  id="{{ section_id }}"
+  class="product-tabs-section scheme-{{ section.settings.color_scheme }}"
+  style="margin-top: {{ section.settings.spacing_top }}px; margin-bottom: {{ section.settings.spacing_bottom }}px;"
+  data-section-id="{{ section.id }}"
+>
+  <div class="container">
+    {% if section.blocks.size > 0 %}
+      <div class="product-tabs__navigation" role="tablist" aria-label="{{ 'products.product.tabs.navigation_label' | t | default: 'Product information tabs' }}">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign tab_id = section_id | append: '-' | append: block.id
+            assign panel_id = 'panel-' | append: tab_id
+            assign is_first_tab = forloop.first
+            assign tab_title = block.settings.title
+
+            case block.type
+              when 'description_tab'
+                if tab_title == blank
+                  assign tab_title = 'products.product.description' | t
+                endif
+              when 'reviews_tab'
+                  if tab_title == blank
+                    assign tab_title = 'products.product.reviews.title' | t
+                  endif
+            endcase
+
+            if tab_title == blank and block.type == 'custom_tab'
+                assign tab_title = 'Detalhes'
+            endif
+          -%}
+          <button
+            id="{{ tab_id }}"
+            class="product-tabs__tab {{ tab_title_class }} {% if is_first_tab %}is-active{% endif %}"
+            type="button"
+            role="tab"
+            aria-selected="{% if is_first_tab %}true{% else %}false{% endif %}"
+            aria-controls="{{ panel_id }}"
+            tabindex="{% if is_first_tab %}0{% else %}-1{% endif %}"
+            data-tab-target="#{{ panel_id }}"
+            {{ block.shopify_attributes }}
+          >
+            {{ tab_title | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+
+      <div class="product-tabs__content">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign tab_id = section_id | append: '-' | append: block.id
+            assign panel_id = 'panel-' | append: tab_id
+            assign is_first_tab = forloop.first
+          -%}
+          <div
+            id="{{ panel_id }}"
+            class="product-tabs__panel rte {% unless is_first_tab %}is-hidden{% endunless %}"
+            role="tabpanel"
+            aria-labelledby="{{ tab_id }}"
+            tabindex="0"
+            {% if is_first_tab %}
+              aria-hidden="false"
+            {% else %}
+              aria-hidden="true"
+              hidden
+            {% endif %}
+            {{ block.shopify_attributes }}
+          >
+            {%- case block.type -%}
+              {%- when 'description_tab' -%}
+                
+                <div class="description-layout-grid">
+                  <div class="description-layout-text">
+                    {% if product.title != blank %}
+                      <h3 class="product-tab-content-title">{{ product.title | escape }}</h3>
+                    {% endif %}
+                    <div class="product-tab-indented-content">
+                      <div class="product-description-structured">
+                        {%- if block.settings.grupo != blank -%}
+                          <p><strong>Grupo:</strong> {{ block.settings.grupo }}</p>
+                        {%- endif -%}
+                        {%- if block.settings.notas_topo != blank -%}
+                          <p><strong>Notas de Topo:</strong> {{ block.settings.notas_topo }}</p>
+                        {%- endif -%}
+                        {%- if block.settings.notas_coracao != blank -%}
+                          <p><strong>Notas de Coração:</strong> {{ block.settings.notas_coracao }}</p>
+                        {%- endif -%}
+                        {%- if block.settings.notas_base != blank -%}
+                          <p><strong>Notas de Base:</strong> {{ block.settings.notas_base }}</p>
+                        {%- endif -%}
+                        {%- if block.settings.descricao_detalhada != blank -%}
+                          <div class="product-description-detailed rte">
+                            {{ block.settings.descricao_detalhada }}
+                          </div>
+                        {%- endif -%}
+                        {%- assign has_details = false -%}
+                        {%- if block.settings.codigo_aroma != blank or block.settings.grupo_aromas_detalhe != blank or block.settings.notas_detalhe != blank or block.settings.ocasioes != blank -%}
+                          {%- assign has_details = true -%}
+                          <hr style="margin: 20px 0; border-top: 1px solid var(--color-border);">
+                        {%- endif -%}
+                        <div class="structured-details-list">
+                          {%- if block.settings.codigo_aroma != blank -%}
+                            <div class="structured-item-dotted">
+                              <strong class="structured-item__label">Código do aroma:</strong>
+                              <span class="structured-item__dots"></span>
+                              <span class="structured-item__value">{{ block.settings.codigo_aroma }}</span>
+                            </div>
+                          {%- endif -%}
+                          {%- if block.settings.grupo_aromas_detalhe != blank -%}
+                            <div class="structured-item-dotted">
+                              <strong class="structured-item__label">Grupo de aromas:</strong>
+                              <span class="structured-item__dots"></span>
+                              <span class="structured-item__value">{{ block.settings.grupo_aromas_detalhe }}</span>
+                            </div>
+                          {%- endif -%}
+                          {%- if block.settings.notas_detalhe != blank -%}
+                            <div class="structured-item-dotted">
+                              <strong class="structured-item__label">Notas:</strong>
+                              <span class="structured-item__dots"></span>
+                              <span class="structured-item__value">{{ block.settings.notas_detalhe }}</span>
+                            </div>
+                          {%- endif -%}
+                          {%- if block.settings.ocasioes != blank -%}
+                            <div class="structured-item-dotted">
+                              <strong class="structured-item__label">Ocasiões:</strong>
+                              <span class="structured-item__dots"></span>
+                              <span class="structured-item__value">{{ block.settings.ocasioes }}</span>
+                            </div>
+                          {%- endif -%}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {% comment %} Coluna da Direita: Imagem do Metafield {% endcomment %}
+                  {%- if product.metafields.custom.description_image != blank -%}
+                    <div class="description-layout-image">
+                      {%- assign description_image = product.metafields.custom.description_image.value -%}
+                      {{ description_image | image_url: width: 1000 | image_tag:
+                        loading: 'lazy',
+                        widths: '300, 400, 500, 600, 800, 1000',
+                        alt: description_image.alt | default: product.title | escape
+                      }}
+                    </div>
+                  {%- endif -%}
+                </div>
+                {%- when 'reviews_tab' -%}
+                {%- if block.settings.review_app_snippet != blank -%}
+                  {{ block.settings.review_app_snippet }}
+                {%- else -%}
+                  {{ default_review_snippet }}
+                  <p style="margin-top: 15px; font-size: 0.9em; color: var(--color-text-secondary);">
+                    {{ 'products.product.tabs.reviews_placeholder_html' | t | default: 'Nota: Se você usa outro app de avaliações, cole o snippet dele na configuração deste bloco.' }}
+                    <a href="https://apps.shopify.com/product-reviews" target="_blank" rel="noopener">Shopify Product Reviews app</a>.
+                  </p>
+                {%- endif -%}
+
+              {%- when 'custom_tab' -%}
+                {%- if block.settings.content != blank -%}
+                  {{ block.settings.content }}
+                {%- else -%}
+                  <p>{{ 'products.product.tabs.no_content' | t | default: 'No content added for this tab.' }}</p>
+                {%- endif -%}
+
+            {%- endcase -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    {% else %}
+      <p>{{ 'products.product.tabs.no_blocks' | t | default: 'Add tabs by adding blocks to this section in the theme editor.' }}</p>
+    {% endif %}
+  </div>
+</div>
+
+{%- style -%}
+  /* O código CSS permanece o mesmo da resposta anterior */
+  .product-tabs-section {
+    background-color: var(--color-background);
+    color: var(--color-text);
+  }
+  .product-tabs__navigation {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+    margin-bottom: 20px;
+    gap: 5px;
+    margin-left: 18px;
+  }
+  .product-tabs__tab {
+    padding: 10px 20px;
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    color: var(--color-text-secondary);
+    transition: color 0.2s ease-in-out, border-color 0.3s ease;
+    appearance: none;
+    text-align: left;
+    position: relative;
+    line-height: 1.3;
+  }
+  .product-tabs__tab.h4,
+  .product-tabs__tab.h5,
+  .product-tabs__tab.h6 {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  .product-tabs__tab::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: var(--color-accent);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  .product-tabs__tab:hover {
+    color: var(--color-text);
+  }
+  .product-tabs__tab:focus {
+    outline: none;
+  }
+  .product-tabs__tab:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+  .product-tabs__tab.is-active {
+    color: var(--color-text);
+    border-bottom-color: transparent;
+  }
+  .product-tabs__tab.is-active::after {
+    transform: scaleX(1);
+  }
+  .product-tabs__panel {
+    padding: 20px 5px;
+    outline: none;
+    color: var(--color-text);
+  }
+  .product-tabs__panel.is-hidden {
+    display: none;
+  }
+  .product-tab-content-title {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    color: var(--color-heading);
+  }
+  .product-tab-indented-content {
+    margin-left: 12px;
+  }
+  .product-description-structured p {
+    margin-bottom: 0.5rem;
+  }
+  .product-description-structured p strong {
+    color: var(--color-heading);
+  }
+  .product-description-structured{
+    width: 80% !important; 
+  }
+  .product-description-detailed {
+    margin-top: 1.5rem;
+  }
+  .structured-details-list {
+    margin-top: 1rem;
+  }
+  .structured-item-dotted {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5em;
+    margin-bottom: 0.6rem;
+    overflow: hidden;
+  }
+  .structured-item__label {
+    white-space: nowrap;
+    color: var(--color-heading);
+    flex-shrink: 0;
+  }
+  .structured-item__dots {
+    flex-grow: 1;
+    max-width: 55%;
+    border-bottom: 1px dotted var(--color-border, rgba(0, 0, 0, 0.2));
+    position: relative;
+    bottom: 4px;
+    margin-left: 0.5em;
+    margin-right: 0.5em;
+  }
+  .structured-item__value {
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .product-tabs__panel.rte h1,
+  .product-tabs__panel.rte h2,
+  .product-tabs__panel.rte h3,
+  .product-tabs__panel.rte h4,
+  .product-tabs__panel.rte h5,
+  .product-tabs__panel.rte h6 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    color: var(--color-heading);
+  }
+  .product-tabs__panel.rte p {
+    margin-bottom: 1rem;
+    color: var(--color-text);
+  }
+  .product-tabs__panel.rte a {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+  .product-tabs__panel.rte a:hover {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  @media screen and (max-width: 768px) {
+    .structured-item-dotted {
+      flex-wrap: wrap;
+      gap: 0.2em;
+      margin-bottom: 0.8rem;
+    }
+    .structured-item__dots {
+      display: none;
+    }
+    .structured-item__label,
+    .structured-item__value {
+      white-space: normal;
+      text-align: left;
+      flex-basis: 100%;
+    }
+    .structured-item__label {
+      margin-bottom: 0.1em;
+    }
+    .product-tab-indented-content {
+      margin-left: 15px;
+    }
+    .product-tabs__panel {
+      padding: 15px 0px;
+    }
+  }
+{%- endstyle -%}
+
+<script>
+  // O código JavaScript permanece o mesmo
+  const initProductTabs = (sectionElement) => {
+    const tabs = sectionElement.querySelectorAll('[role="tab"]');
+    const panels = sectionElement.querySelectorAll('[role="tabpanel"]');
+    const tablist = sectionElement.querySelector('[role="tablist"]');
+
+    if (!tabs.length || !panels.length || !tablist || sectionElement.dataset.tabsInitialized === 'true') {
+      return;
+    }
+
+    const activateTab = (tabToActivate) => {
+      tabs.forEach(tab => {
+        tab.classList.remove('is-active');
+        tab.setAttribute('aria-selected', 'false');
+        tab.setAttribute('tabindex', '-1');
+      });
+      panels.forEach(panel => {
+        panel.classList.add('is-hidden');
+        panel.setAttribute('hidden', '');
+        panel.setAttribute('aria-hidden', 'true');
+      });
+
+      tabToActivate.classList.add('is-active');
+      tabToActivate.setAttribute('aria-selected', 'true');
+      tabToActivate.setAttribute('tabindex', '0');
+
+      const targetPanelId = tabToActivate.getAttribute('aria-controls');
+      const targetPanel = sectionElement.querySelector(`#${targetPanelId}`);
+      if (targetPanel) {
+        targetPanel.classList.remove('is-hidden');
+        targetPanel.removeAttribute('hidden');
+        targetPanel.setAttribute('aria-hidden', 'false');
+      } else {
+        console.error(`Painel não encontrado: #${targetPanelId}`);
+      }
+    };
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', (event) => {
+        activateTab(event.currentTarget);
+      });
+    });
+
+    tablist.addEventListener('keydown', (event) => {
+      let currentTab = event.target;
+      if (!currentTab.matches('[role="tab"]')) return;
+
+      let newIndex;
+      let currentTabIndex = Array.from(tabs).indexOf(currentTab);
+
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        newIndex = (currentTabIndex + 1) % tabs.length;
+        tabs[newIndex].focus();
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        newIndex = (currentTabIndex - 1 + tabs.length) % tabs.length;
+        tabs[newIndex].focus();
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activateTab(currentTab);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        tabs[0].focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        tabs[tabs.length - 1].focus();
+      }
+    });
+
+    sectionElement.dataset.tabsInitialized = 'true';
+
+    if (tabs.length > 0) {
+      activateTab(tabs[0]);
+    }
+  };
+
+  const sectionObserver = new MutationObserver((mutationsList) => {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'childList') {
+        mutation.addedNodes.forEach(node => {
+          if (node.nodeType === 1 && node.matches('.product-tabs-section')) {
+            initProductTabs(node);
+          }
+          else if (node.nodeType === 1 && node.querySelector) {
+            const innerSection = node.querySelector('.product-tabs-section');
+            if (innerSection) {
+              initProductTabs(innerSection);
+            }
+          }
+        });
+      }
+    }
+  });
+
+  sectionObserver.observe(document.body, { childList: true, subtree: true });
+
+  document.querySelectorAll('.product-tabs-section').forEach(section => {
+    setTimeout(() => initProductTabs(section), 0);
+  });
+</script>
+
+{% schema %}
+  // O schema JSON permanece o mesmo
+{
+  "name": "Product Tabs",
+  "class": "shopify-section--product-tabs",
+  "settings": [
+    {
+      "type": "range",
+      "id": "spacing_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Espaçamento Superior",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "spacing_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Espaçamento Inferior",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Estilo das Abas"
+    },
+    {
+      "type": "select",
+      "id": "tab_title_style",
+      "label": "Estilo do Título das Abas",
+      "options": [
+        { "value": "body", "label": "Texto Padrão (Body)" },
+        { "value": "h6", "label": "Título Pequeno (H6)" },
+        { "value": "h5", "label": "Título Médio (H5)" },
+        { "value": "h4", "label": "Título Grande (H4)" }
+      ],
+      "default": "h5",
+      "info": "Usa os estilos de fonte definidos nas configurações globais do tema para H4, H5, H6 ou texto padrão."
+    },
+    {
+      "type": "header",
+      "content": "Cores"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Esquema de Cores",
+      "default": "background-1"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "description_tab",
+      "name": "Aba: Descrição",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título da Aba",
+          "default": "Descrição"
+        },
+        {
+          "type": "header",
+          "content": "Conteúdo Estruturado"
+        },
+        {
+          "type": "text",
+          "id": "grupo",
+          "label": "Grupo",
+          "info": "Conecte um metacampo de texto de linha única."
+        },
+        {
+          "type": "text",
+          "id": "notas_topo",
+          "label": "Notas de Topo",
+          "info": "Conecte um metacampo de texto (linha única ou multilinhas)."
+        },
+        {
+          "type": "text",
+          "id": "notas_coracao",
+          "label": "Notas de Coração",
+          "info": "Conecte um metacampo de texto (linha única ou multilinhas)."
+        },
+        {
+          "type": "text",
+          "id": "notas_base",
+          "label": "Notas de Base",
+          "info": "Conecte um metacampo de texto (linha única ou multilinhas)."
+        },
+        {
+          "type": "richtext",
+          "id": "descricao_detalhada",
+          "label": "Descrição Detalhada (Opcional)",
+          "info": "Use este campo para o texto descritivo longo. Conecte um metacampo rich text ou multilinhas."
+        },
+        {
+          "type": "text",
+          "id": "codigo_aroma",
+          "label": "Código do aroma",
+          "info": "Conecte um metacampo de texto de linha única."
+        },
+        {
+          "type": "text",
+          "id": "grupo_aromas_detalhe",
+          "label": "Grupo de aromas (Detalhe)",
+          "info": "Conecte um metacampo de texto de linha única. Considere usar o mesmo metacampo do campo 'Grupo' acima, se aplicável."
+        },
+        {
+          "type": "text",
+          "id": "notas_detalhe",
+          "label": "Notas (Detalhe)",
+          "info": "Conecte um metacampo de texto multilinhas para listar todas as notas juntas, se desejar."
+        },
+        {
+          "type": "text",
+          "id": "ocasioes",
+          "label": "Ocasiões",
+          "info": "Conecte um metacampo de texto (linha única ou multilinhas)."
+        }
+      ]
+    },
+    {
+      "type": "reviews_tab",
+      "name": "Aba: Avaliações",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título da Aba",
+          "default": "Avaliações"
+        },
+        {
+          "type": "liquid",
+          "id": "review_app_snippet",
+          "label": "Snippet do App de Avaliações (Opcional)",
+          "info": "Cole aqui o código Liquid fornecido pelo seu app de avaliações (ex: Judge.me, Loox). Se vazio, tentará usar o app padrão 'Product Reviews' do Shopify."
+        }
+      ]
+    },
+    {
+      "type": "custom_tab",
+      "name": "Aba: Customizada",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Título da Aba",
+          "default": "Detalhes"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Conteúdo da Aba"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Tabs",
+      "blocks": [
+        {
+          "type": "description_tab"
+        },
+        {
+          "type": "reviews_tab"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

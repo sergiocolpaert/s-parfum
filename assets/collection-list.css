@@ -1,0 +1,222 @@
+.page-banner+.collection-list-wrapper {
+    padding-top: 40px;
+}
+
+.collection-list {
+    overflow: hidden;
+}
+
+.collection-list-carousel .slick-slide .col-lg-3 {
+    max-width: 100%;
+}
+.collection-list-carousel .slick-list {
+    overflow: visible;
+}
+
+.collection-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.collection-image {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--image-bg);
+    border-radius: var(--block-radius); /* Mantém a borda padrão do tema aqui */
+}
+
+/* Regra original para padding - Será sobrescrita pelo CSS abaixo para o posicionamento absoluto */
+.collection-content {
+    padding-top: 10px;
+}
+
+/* ===== REGRAS ORIGINAIS DO TEMA PARA OVERLAY - COMENTADAS (MANTIDAS COMO REFERÊNCIA) ===== */
+/*
+.collection-card.content-overlay .collection-image:after {
+    position: absolute;
+    content: "";
+    width: 100%;
+    height: 100%;
+    background: rgba(var(--overlay-bg), var(--overlay-opacity, 0.5));
+    top: 0;
+    left: 0;
+}
+
+.collection-card.content-overlay .collection-content {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    left: 0;
+    right: 0;
+    padding: 10px;
+    max-height: 100%;
+    overflow: auto;
+    z-index: 1;
+}
+
+.collection-card.content-overlay .collection-title {
+    color: var(--overlay-color, #fff);
+}
+*/
+/* ===== FIM DAS REGRAS ORIGINAIS COMENTADAS ===== */
+
+
+html.no-js .collection-list-carousel {
+    display: flex;
+}
+
+@media (min-width:768px) {
+    .collection-card {
+        margin-bottom: 30px;
+    }
+}
+
+@media (max-width:991px) {
+    /* Esta regra pode precisar de ajuste se o título ficar muito pequeno sobre o overlay */
+    .collection-title {
+        font-size: var(--h6);
+    }
+}
+
+@media (max-width:767px) {
+    .collection-list-mobile-swipe {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(80%, 1fr);
+        grid-template-columns: repeat(auto-fill, minmax(80%, 1fr));
+        overflow-x: auto;
+        padding-bottom: 15px;
+        scroll-snap-type: x mandatory;
+    }
+    .collection-list-mobile-swipe .col-6 {
+        max-width: 100%;
+    }
+    /* Ajusta o padding do título em telas menores (APLICADO A AMBAS SEÇÕES) */
+    .collection-list .collection-card .collection-content,
+    .main-collection-list .collection-card .collection-content { /* Adicionado .main-collection-list */
+        /* Note: Este padding pode ser sobrescrito pelo estilo absoluto abaixo,
+           mas é mantido aqui caso o estilo absoluto falhe ou para referência */
+        padding: 15px 15px 15px 15px;
+    }
+}
+
+/* ===== NOVOS ESTILOS PARA OVERLAY, TÍTULO E BORDA DO CARD DA COLEÇÃO ===== */
+/* Adicionados ao final para garantir prioridade e compatibilidade */
+
+/* Container principal do card da coleção (Aplica a ambos os tipos de seção) */
+.collection-list .collection-card,
+.main-collection-list .collection-card { /* Adicionado .main-collection-list */
+  position: relative;
+  display: block;
+  overflow: hidden; /* Essencial para cortar a imagem e o overlay */
+  border-radius: 0px 40px; /* <<< BORDA APLICADA AQUI */
+  text-decoration: none;
+  -webkit-mask-image: -webkit-radial-gradient(white, black); /* Ajuda extra para compatibilidade de borda */
+}
+
+/* Container da imagem dentro do card */
+.collection-list .collection-card .collection-image,
+.main-collection-list .collection-card .collection-image { /* Adicionado .main-collection-list */
+  position: relative; /* Necessário para o overlay ::after */
+  display: block;
+  overflow: hidden; /* Garante que a imagem não vaze */
+  border-radius: inherit; /* Herda a borda do card principal */
+  line-height: 0; /* Evita espaço extra abaixo da imagem */
+}
+
+/* Pseudo-elemento para o gradiente overlay */
+.collection-list .collection-card .collection-image::after,
+.main-collection-list .collection-card .collection-image::after { /* Adicionado .main-collection-list */
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Gradiente suave de baixo (mais escuro) para cima (transparente) */
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.35) 40%, transparent 70%);
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit; /* Herda a borda */
+  transition: background 0.3s ease-in-out; /* Transição suave */
+}
+
+/* Opcional: Intensifica o gradiente no hover */
+.collection-list .collection-card:hover .collection-image::after,
+.main-collection-list .collection-card:hover .collection-image::after { /* Adicionado .main-collection-list */
+   background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.5) 45%, transparent 75%);
+}
+
+/* Container do conteúdo (título) */
+.collection-list .collection-card .collection-content,
+.main-collection-list .collection-card .collection-content { /* Adicionado .main-collection-list */
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  /* Padding ajustado: topo(0), direita(25px), baixo(20px), esquerda(25px) */
+  padding: 0px 25px 20px 25px; /* <<< PADDING AJUSTADO AQUI */
+  z-index: 2; /* Acima do overlay */
+  pointer-events: none; /* Permite cliques no card */
+}
+
+/* Estilo do título da coleção */
+.collection-list .collection-card .collection-title,
+.main-collection-list .collection-card .collection-title { /* Adicionado .main-collection-list */
+  color: #ffffff; /* Cor branca */
+  margin: 0;
+  text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.7); /* Sombra para legibilidade */
+  word-break: break-word; /* Quebra palavras longas */
+  /* Ajuste o tamanho da fonte se necessário */
+  /* font-size: var(--h5); */
+}
+
+/* Garante que, se o título for um link interno, ele herde a cor */
+.collection-list .collection-card .collection-title a,
+.main-collection-list .collection-card .collection-title a { /* Adicionado .main-collection-list */
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Ajustes de alinhamento baseados na classe do container .collection-content */
+.collection-list .collection-card .collection-content.text-left .collection-title,
+.main-collection-list .collection-card .collection-content.text-left .collection-title { /* Adicionado .main-collection-list */
+    text-align: left;
+}
+.collection-list .collection-card .collection-content.text-center .collection-title,
+.main-collection-list .collection-card .collection-content.text-center .collection-title { /* Adicionado .main-collection-list */
+    text-align: center;
+}
+.collection-list .collection-card .collection-content.text-right .collection-title,
+.main-collection-list .collection-card .collection-content.text-right .collection-title { /* Adicionado .main-collection-list */
+    text-align: right;
+}
+
+/* ===== FIM DOS NOVOS ESTILOS ===== */
+
+/* Estilos específicos para 3 cards */
+.collection-list-stacked {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.collection-list-stacked > * {
+    flex: 0 0 calc(33.333% - 20px);
+    max-width: calc(33.333% - 20px);
+    margin: 0 10px 20px;
+}
+
+@media (max-width: 991px) {
+    .collection-list-stacked > * {
+        flex: 0 0 calc(50% - 15px);
+        max-width: calc(50% - 15px);
+    }
+}
+
+@media (max-width: 575px) {
+    .collection-list-stacked > * {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}

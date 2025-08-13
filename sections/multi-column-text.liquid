@@ -1,0 +1,457 @@
+{% liquid
+  assign bg_type = section.settings.background_type
+  assign solid_bg_color = section.settings.solid_background_color | default: '#F5F5F5'
+  assign gradient_color_1 = section.settings.gradient_color_1 | default: '#CCA151'
+  assign gradient_color_2 = section.settings.gradient_color_2 | default: '#F4E683'
+  assign gradient_angle = section.settings.gradient_angle | default: 80
+
+  assign section_background_css = solid_bg_color
+  assign fallback_bg = solid_bg_color
+
+  if bg_type == 'gradient' and gradient_color_1 != blank and gradient_color_2 != blank
+    assign section_background_css = 'linear-gradient(' | append: gradient_angle | append: 'deg, ' | append: gradient_color_1 | append: ', ' | append: gradient_color_2 | append: ')'
+    assign fallback_bg = gradient_color_1
+  endif
+
+  capture textContent
+    if section.settings.heading != blank
+      assign markers_prefix = '<span class="markers-text ' | append: section.settings.markers_font | append: '">'
+      assign markers_suffix = '</span>'
+      assign heading_content = section.settings.heading | replace: "[", markers_prefix | replace: "]", markers_suffix
+      assign heading_tag_open = '<' | append: section.settings.seo_heading | append: ' class="section-heading ' | append: section.settings.heading_size | append: ' rte">'
+      assign heading_tag_close = '</' | append: section.settings.seo_heading | append: '>'
+      echo heading_tag_open
+      echo heading_content
+      echo heading_tag_close
+    endif
+    if section.settings.description != blank
+      assign description_content = section.settings.description | replace: '<p></p>', '<br>'
+      echo '<div class="section-description rte">'
+      echo description_content
+      echo '</div>'
+    endif
+  endcapture
+%}
+
+<div class="section-container heading-align-{{ section.settings.heading_alignment }}">
+  <div class="container">
+    {% if textContent != blank %}
+      <div class="section-heading-box{% if section.settings.description != blank %} desc-enabled{% endif %} {{ section.settings.heading_alignment }}">
+        {{ textContent }}
+      </div>
+    {% endif %}
+
+    {%- assign column_count = section.blocks.size -%}
+    {% if column_count > 0 %}
+      <div
+        class="multi-column-container columns-{{ column_count }}"
+        style="--column-gap: {{ section.settings.column_gap }}px;"
+      >
+        {% for block in section.blocks %}
+          <div class="multi-column-item" {{ block.shopify_attributes }}>
+            {% if block.settings.text != blank %}
+              <div class="multi-column-text rte text-align-{{ section.settings.text_alignment }}">
+                {{ block.settings.text }}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --top-spacer: {{ section.settings.top_space_desktop }}px;
+    --bottom-spacer: {{ section.settings.bottom_space_desktop }}px;
+    padding-top: var(--top-spacer);
+    padding-bottom: var(--bottom-spacer);
+
+    /* ===== FUNDO DA SEÇÃO (Sólido ou Gradiente) ===== */
+    background: {{ fallback_bg }} !important;
+    background: {{ section_background_css }} !important;
+
+    /* Define cores de texto como variáveis CSS */
+    --heading-text-color: {{ section.settings.heading_color | default: '#000000' }};
+    --body-text-color: {{ section.settings.text_color | default: '#333333' }};
+    --link-text-color: {{ section.settings.link_color | default: section.settings.text_color | default: '#000000' }};
+  }
+
+  /* ===== FUNDO DO CONTAINER INTERNO TRANSPARENTE ===== */
+  .multi-column-text-section#shopify-section-{{ section.id }} .section-container,
+  .multi-column-text-section#shopify-section-{{ section.id }} .container {
+     background-color: transparent !important;
+     background-image: none !important;
+  }
+
+   .multi-column-text-section#shopify-section-{{ section.id }} .container {
+     padding-top: 0 !important;
+     padding-bottom: 0 !important;
+   }
+
+
+  /* Aplica cores de texto definidas nas configurações */
+  #shopify-section-{{ section.id }} .section-heading {
+     color: var(--heading-text-color);
+  }
+
+  /* Aplica cor aos textos principais e força em elementos internos como <p> */
+  #shopify-section-{{ section.id }} .section-description,
+  #shopify-section-{{ section.id }} .multi-column-text,
+  #shopify-section-{{ section.id }} .multi-column-text p,
+  #shopify-section-{{ section.id }} .multi-column-text li,
+  #shopify-section-{{ section.id }} .multi-column-text span,
+  #shopify-section-{{ section.id }} .multi-column-text div { /* Adiciona div para cobrir mais casos */
+     color: var(--body-text-color) !important; /* Força a cor do corpo do texto */
+  }
+
+   /* Ajusta cor de links e força */
+  #shopify-section-{{ section.id }} .section-description a,
+  #shopify-section-{{ section.id }} .multi-column-text a {
+      color: var(--link-text-color) !important; /* Força a cor do link */
+      text-decoration-color: var(--link-text-color) !important; /* Força a cor do sublinhado */
+  }
+  /* Garante que marcadores dentro do título usem a cor do título */
+   #shopify-section-{{ section.id }} .section-heading .markers-text {
+      color: inherit;
+   }
+
+
+  /* Estilo base para o container das colunas - Centralizado por padrão */
+  .multi-column-container {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: var(--column-gap, 30px);
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: 20px; /* Adiciona um espaço acima das colunas */
+    padding-bottom: 20px; /* Adiciona um espaço abaixo das colunas */
+  }
+
+  /* Define max-width baseado na configuração */
+  {% if section.settings.content_width == 'small' %}
+    .multi-column-container { max-width: 700px; }
+  {% elsif section.settings.content_width == 'medium' %}
+    .multi-column-container { max-width: 900px; }
+  {% elsif section.settings.content_width == 'large' %}
+    .multi-column-container { max-width: 1200px; }
+  {% elsif section.settings.content_width == 'wide' %}
+    .multi-column-container { max-width: 100%; }
+  {% endif %}
+
+
+  /* Ajusta margens do container das colunas baseado no alinhamento do cabeçalho */
+  .heading-align-text-left .multi-column-container {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .heading-align-text-right .multi-column-container {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  /* Layout de colunas para telas maiores */
+  @media screen and (min-width: 768px) {
+    .multi-column-container.columns-1 { grid-template-columns: 1fr; }
+    .multi-column-container.columns-2 { grid-template-columns: repeat(2, 1fr); }
+    .multi-column-container.columns-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .multi-column-text.text-align-left { text-align: left; }
+  .multi-column-text.text-align-center { text-align: center; }
+  .multi-column-text.text-align-right { text-align: right; }
+  .multi-column-text.text-align-justify { text-align: justify; }
+
+  /* Ajustes de espaçamento para mobile */
+  @media screen and (max-width: 767px) {
+    #shopify-section-{{ section.id }} {
+      --top-spacer: {{ section.settings.top_space_mobile }}px;
+      --bottom-spacer: {{ section.settings.bottom_space_mobile }}px;
+    }
+    .multi-column-container {
+       grid-template-columns: 1fr;
+    }
+     .heading-align-text-left .multi-column-container,
+     .heading-align-text-right .multi-column-container {
+        margin-left: auto;
+        margin-right: auto;
+     }
+     .multi-column-container {
+        max-width: 100%;
+     }
+  }
+
+  /* Regras de visibilidade */
+  {% if section.settings.section_visibility == 'large' %}
+    @media (max-width: 767px) { #shopify-section-{{ section.id }} { display: none !important; } }
+  {% elsif section.settings.section_visibility == 'small' %}
+    @media (min-width: 768px) { #shopify-section-{{ section.id }} { display: none !important; } }
+  {% endif %}
+</style>
+
+{% schema %}
+{
+  "name": "Texto Multi-Colunas",
+  "tag": "section",
+  "class": "multi-column-text-section",
+  "disabled_on": {
+    "groups": ["header", "footer", "custom.Overlay"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:global.header.space_section.label"
+    },
+    {
+      "type": "range",
+      "id": "top_space_desktop",
+      "label": "t:global.top_space_desktop.label",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "bottom_space_desktop",
+      "label": "t:global.bottom_space_desktop.label",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "top_space_mobile",
+      "label": "t:global.top_space_mobile.label",
+      "default": 35,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "bottom_space_mobile",
+      "label": "t:global.bottom_space_mobile.label",
+      "default": 35,
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "section_visibility",
+      "label": "t:global.common.section_visibility.label",
+      "default": "always",
+      "options": [
+        { "label": "t:global.common.section_visibility.options.always", "value": "always" },
+        { "label": "t:global.common.section_visibility.options.small", "value": "small" },
+        { "label": "t:global.common.section_visibility.options.large", "value": "large" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Conteúdo Principal"
+    },
+    {
+      "label": "t:global.common.general_labels.heading",
+      "id": "heading",
+      "type": "inline_richtext",
+      "info": "t:global.common.general_labels.heading_info"
+    },
+    {
+      "type": "select",
+      "id": "markers_font",
+      "label": "t:global.common.markers_font.label",
+      "info": "t:global.common.markers_font.info",
+      "default": "accent-font",
+      "options": [
+        { "label": "t:global.common.markers_font.accent-font.label", "value": "accent-font" },
+        { "label": "t:global.common.markers_font.body-font.label", "value": "body-font" },
+        { "label": "t:global.common.markers_font.heading-font.label", "value": "heading-font" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:global.common.general_labels.heading_size",
+      "default": "h2",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "seo_heading",
+      "label": "t:global.common.general_labels.heading_tag",
+      "info": "t:global.common.infos.seo_heading.label",
+      "default": "h2",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ]
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:global.common.general_labels.description"
+    },
+     {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Alinhamento Cabeçalho/Descrição",
+      "default": "text-center",
+      "options": [
+        { "value": "text-left", "label": "t:global.common.alignments.left" },
+        { "value": "text-center", "label": "t:global.common.alignments.center" },
+        { "value": "text-right", "label": "t:global.common.alignments.right" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Layout das Colunas"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "Largura do Conteúdo das Colunas",
+      "default": "large",
+      "options": [
+        { "value": "small", "label": "t:global.common.size.value.small" },
+        { "value": "medium", "label": "t:global.common.size.value.medium" },
+        { "value": "large", "label": "t:global.common.size.value.large" },
+        { "value": "wide", "label": "Largo (Tela Cheia)" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Espaçamento entre Colunas",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Alinhamento do Texto nas Colunas",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Esquerda" },
+        { "value": "center", "label": "Centro" },
+        { "value": "right", "label": "Direita" },
+        { "value": "justify", "label": "Justificado" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Cores"
+    },
+    {
+      "type": "select",
+      "id": "background_type",
+      "label": "Tipo de Fundo",
+      "options": [
+        { "value": "solid", "label": "Cor Sólida" },
+        { "value": "gradient", "label": "Gradiente" }
+      ],
+      "default": "gradient"
+    },
+    {
+      "type": "color",
+      "id": "solid_background_color",
+      "label": "Cor Sólida de Fundo",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "gradient_color_1",
+      "label": "Cor 1 do Gradiente",
+      "default": "#CCA151"
+    },
+    {
+      "type": "color",
+      "id": "gradient_color_2",
+      "label": "Cor 2 do Gradiente",
+      "default": "#F4E683"
+    },
+    {
+      "type": "range",
+      "id": "gradient_angle",
+      "label": "Ângulo do Gradiente",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "unit": "deg",
+      "default": 80
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Cor do Título e Descrição",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Cor do Texto das Colunas",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Cor dos Links",
+      "default": "#000000"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text_column",
+      "name": "Coluna de Texto",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Texto",
+          "default": "<p>Adicione seu texto aqui. Use formatação como <strong>negrito</strong> ou <em>itálico</em>.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Texto Multi-Colunas",
+      "blocks": [
+        {
+          "type": "text_column"
+        },
+        {
+          "type": "text_column"
+        },
+        {
+          "type": "text_column"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
