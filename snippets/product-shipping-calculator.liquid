@@ -1,0 +1,250 @@
+{% comment %}
+  Snippet for a simplified shipping calculator on the product page.
+  MODIFIED: State/province field removed. Calculation is now based on ZIP code only.
+{% endcomment %}
+
+<div class="product-shipping-calculator" id="product-shipping-calculator-{{ block.id }}">
+  <h5 class="shipping-calculator-heading">{{ 'sections.cart.estimate_shipping.heading' | t }}</h5>
+  <div class="shipping-calculator-form">
+    {% comment %} Hidden Country Input (Defaults to Brazil) {% endcomment %}
+    <input type="hidden" id="shippingCountry-{{ block.id }}" name="shipping_address[country]" value="Brazil">
+
+    {% comment %}
+      REMOVIDO: O seletor de Estado/Província foi removido desta seção.
+    {% endcomment %}
+
+    {% comment %} Zip Code Input {% endcomment %}
+    <div class="form-group shipping-calculator-zip-group">
+      <label class="hidden" for="shippingZip-{{ block.id }}">{{ 'sections.cart.estimate_shipping.pincode' | t }}</label>
+      <input
+        type="text"
+        id="shippingZip-{{ block.id }}"
+        class="form-control input-md shipping-calculator-zip"
+        name="shipping_address[zip]"
+        placeholder="{{ 'sections.cart.estimate_shipping.pincode' | t }}"
+        aria-label="{{ 'sections.cart.estimate_shipping.pincode' | t }}"
+      >
+    </div>
+
+    {% comment %} Calculate Button {% endcomment %}
+    <div class="form-group shipping-calculator-button-group">
+      <button
+        type="button"
+        class="button medium-btn shipping-calculator-button"
+        id="fetch-shipping-estimates-{{ block.id }}"
+        aria-label="{{ 'sections.cart.estimate_shipping.get_estimates' | t }}"
+      >
+        <span>{{ 'sections.cart.estimate_shipping.get_estimates' | t }}</span>
+        <span class="btn-loader hidden">
+          <svg width="25" height="25" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" fill="none" stroke="currentColor" stroke-width="6" r="35" stroke-dasharray="164.93361431346415 56.97787143782138">
+              <animateTransform attributeName="transform" type="rotate" repeatCount="indefinite" dur="1s" values="0 50 50;360 50 50" keyTimes="0;1"></animateTransform>
+            </circle>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </div>
+  <div id="shipping-estimates-response-{{ block.id }}" class="shipping-estimates-response" style="display:none;"></div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const blockId = '{{ block.id }}';
+    // REMOVIDO: Variáveis relacionadas ao campo de estado.
+    // const provinceInput = document.getElementById(`shippingProvince-${blockId}`);
+    // const provinceContainer = document.getElementById(`shippingProvinceContainer-${blockId}`);
+
+    const button = document.getElementById(`fetch-shipping-estimates-${blockId}`);
+    const zipInput = document.getElementById(`shippingZip-${blockId}`);
+    const responseContainer = document.getElementById(`shipping-estimates-response-${blockId}`);
+    const loader = button.querySelector('.btn-loader');
+    const buttonText = button.querySelector('span:not(.btn-loader)');
+
+    const defaultCountry = "Brazil";
+    const moneyFormat = {{ shop.money_format | json }};
+    const shipRateUnavailable = "{{ 'sections.cart.estimate_shipping.no_rates_found' | t }}";
+
+    if (!button || !zipInput || !responseContainer) {
+      console.error(`Shipping calculator elements not found for block ${blockId}.`);
+      return;
+    }
+
+    button.addEventListener('click', async (e) => {
+      e.preventDefault();
+      responseContainer.innerHTML = '';
+      responseContainer.style.display = 'none';
+      responseContainer.classList.remove('success', 'error');
+      loader.classList.remove('hidden');
+      buttonText.classList.add('hidden');
+      button.disabled = true;
+
+      const shippingAddress = {
+        zip: zipInput.value || '',
+        country: defaultCountry,
+        province: '' // REMOVIDO: O valor do estado não é mais pego do input.
+      };
+
+      // Validação básica apenas para CEP.
+      if (!shippingAddress.zip) {
+         handleApiError({ zip: ["{{ 'sections.cart.estimate_shipping.pincode_required' | t }}"] });
+         loader.classList.add('hidden');
+         buttonText.classList.remove('hidden');
+         button.disabled = false;
+         return;
+      }
+      
+      // REMOVIDO: Bloco de validação que exigia o estado.
+      
+      try {
+        const response = await fetch("{{ routes.cart_url }}/shipping_rates.json", {
+          method: 'POST',
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ shipping_address: shippingAddress }),
+        });
+
+        if (response.ok) {
+          const shippingRates = await response.json();
+          handleApiResponse(shippingRates);
+        } else {
+          const errorResponse = await response.json();
+          handleApiError(errorResponse);
+        }
+      } catch (error) {
+        console.error('Error fetching shipping rates:', error);
+        handleApiError({ general: ['An unexpected error occurred.'] });
+      } finally {
+        loader.classList.add('hidden');
+        buttonText.classList.remove('hidden');
+        button.disabled = false;
+      }
+    });
+
+    function handleApiResponse(response) {
+      if (response.shipping_rates && response.shipping_rates.length > 0) {
+        const html = `${response.shipping_rates.map((shipping) => {
+            const price = shipping.price === '0.00' ? "{{ 'sections.cart.estimate_shipping.free_shipping' | t }}" : formatMoney(shipping.price, moneyFormat);
+            return `<p><strong>${shipping.name}</strong>: ${price}</p>`;
+        }).join("")}`;
+        responseContainer.innerHTML = `<div class="success-message">${html}</div>`;
+        responseContainer.classList.add('success');
+      } else {
+        responseContainer.innerHTML = `<p class="error-message no-bg">${shipRateUnavailable}</p>`;
+        responseContainer.classList.add('error');
+      }
+      responseContainer.style.display = 'block';
+    }
+
+    function handleApiError(errorResponse) {
+      let errorMessage = '';
+      if (errorResponse && typeof errorResponse === 'object') {
+        for (const key in errorResponse) {
+            if (key === 'province') continue; // Ignora erros de província
+            const messages = errorResponse[key];
+            if (Array.isArray(messages)) {
+                errorMessage += messages.join('<br>');
+            } else {
+                errorMessage += String(messages);
+            }
+            errorMessage += '<br>';
+        }
+      }
+      if (!errorMessage) {
+        errorMessage = 'Could not fetch shipping rates.';
+      }
+      responseContainer.innerHTML = `<p class="error-message no-bg">${errorMessage.replace(/<br>$/, '')}</p>`;
+      responseContainer.classList.add('error');
+      responseContainer.style.display = 'block';
+    }
+
+    function formatMoney(cents, format) {
+      if (typeof cents == 'string') { cents = cents.replace('.', ''); }
+      let value = '';
+      const placeholderRegex = /\{\{\s*(\w+)\s*\}\}/;
+      const formatString = format || '${{amount}}';
+
+      function defaultOption(opt, def) { return typeof opt == 'undefined' ? def : opt; }
+      function formatWithDelimiters(number, precision, thousands, decimal) {
+        precision = defaultOption(precision, 2);
+        thousands = defaultOption(thousands, ',');
+        decimal = defaultOption(decimal, '.');
+        if (isNaN(number) || number == null) { return 0; }
+        number = (Number(number) / 100.0).toFixed(precision); // Converte para número antes de toFixed
+        const parts = number.split('.');
+        const dollars = parts[0].replace(/(\d)(?=(\d\d\d)+(?!\d))/g, '$1' + thousands);
+        cents = parts[1] ? decimal + parts[1] : '';
+        return dollars + cents;
+      }
+      const match = formatString.match(placeholderRegex);
+      if (!match) return String(cents / 100.0);
+      switch (match[1]) {
+        case 'amount': value = formatWithDelimiters(cents, 2, thousands, decimal); break;
+        case 'amount_no_decimals': value = formatWithDelimiters(cents, 0, thousands, decimal); break;
+        case 'amount_with_comma_separator': value = formatWithDelimiters(cents, 2, '.', ','); break;
+        case 'amount_no_decimals_with_comma_separator': value = formatWithDelimiters(cents, 0, '.', ','); break;
+        default: value = formatWithDelimiters(cents, 2, thousands, decimal);
+      }
+      return formatString.replace(placeholderRegex, value);
+    }
+  });
+</script>
+
+<style>
+  /* O CSS existente para o formulário continua válido */
+  .product-shipping-calculator {
+    padding: 15px 15px 20px 15px;
+    border-radius: 4px;
+  }
+  .shipping-calculator-heading {
+    margin-bottom: 20px;
+    font-size: 1.1em;
+  }
+  .shipping-calculator-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .shipping-calculator-form .form-group {
+    margin-bottom: 0;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .shipping-calculator-zip-group {
+    flex-grow: 2;
+  }
+  .shipping-calculator-button-group {
+    flex-grow: 0;
+    flex-shrink: 0;
+    align-self: flex-end;
+  }
+  .shipping-calculator-zip {
+    width: 100%;
+    height: auto;
+  }
+  .shipping-calculator-button {
+    flex-shrink: 0;
+    height: auto;
+  }
+  .shipping-estimates-response {
+    margin-top: 15px;
+  }
+  .shipping-estimates-response .success-message p,
+  .shipping-estimates-response .error-message {
+    margin-bottom: 5px;
+  }
+  .shipping-estimates-response .error-message {
+    color: red;
+  }
+  .shipping-calculator-button .btn-loader {
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .shipping-calculator-button .btn-loader.hidden {
+    display: none;
+  }
+  .shipping-calculator-button span:not(.btn-loader).hidden {
+    display: none;
+  }
+</style>
